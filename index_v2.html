@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 Doğum Günü Sürprizi V2</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+body{margin:0;font-family:Arial,sans-serif;overflow:hidden;background:linear-gradient(135deg,#ff9a9e,#fad0c4,#fbc2eb)}
+.hidden{display:none}
+.center{min-height:100vh;display:flex;justify-content:center;align-items:center}
+.card{background:rgba(255,255,255,.18);backdrop-filter:blur(10px);padding:25px;border-radius:20px;width:min(92%,700px);text-align:center;color:white}
+input,textarea{width:100%;padding:12px;margin:8px 0;border:none;border-radius:10px}
+button{padding:12px 18px;border:none;border-radius:10px;cursor:pointer}
+#cake{position:relative;width:360px;height:250px;margin:auto}
+.layer1,.layer2{position:absolute;left:50%;transform:translateX(-50%);border-radius:15px}
+.layer1{bottom:0;width:320px;height:90px;background:#ffcad4}
+.layer2{bottom:80px;width:250px;height:80px;background:#ffc8dd}
+.candle{position:absolute;width:10px;height:35px;background:white}
+.flame{width:10px;height:15px;background:gold;border-radius:50%;position:absolute;top:-14px}
+#surprise{display:none;margin-top:20px}
+.balloon{position:absolute;border-radius:50%;opacity:.8;animation:rise linear infinite}
+@keyframes rise{from{transform:translateY(120vh)}to{transform:translateY(-140vh)}}
+</style>
+</head>
+<body>
+
+<div id="creator" class="center">
+<div class="card">
+<h1>🎂 Doğum Günü Linki Oluştur</h1>
+<input id="name" placeholder="İsim">
+<input id="age" type="number" placeholder="Yaş">
+<textarea id="msg" placeholder="Mesaj"></textarea>
+<button onclick="createLink()">🔗 Link Oluştur</button>
+<div id="out"></div>
+</div>
+</div>
+
+<div id="party" class="center hidden">
+<div class="card">
+<h2>🕯️ Mumları söndürmek için ekrana tıkla</h2>
+<div id="cake">
+<div class="layer1"></div>
+<div class="layer2"></div>
+</div>
+<div id="surprise">
+<h1 id="title"></h1>
+<p id="message"></p>
+</div>
+</div>
+</div>
+
+<script>
+function createLink(){
+ let n=document.getElementById('name').value.trim();
+ let a=document.getElementById('age').value||1;
+ let m=document.getElementById('msg').value.trim();
+
+ if(!n){alert("İsim gir");return;}
+
+ let url=window.location.origin+window.location.pathname+
+ "?name="+encodeURIComponent(n)+
+ "&age="+encodeURIComponent(a)+
+ "&msg="+encodeURIComponent(m);
+
+ document.getElementById("out").innerHTML=
+ `<input value="${url}" readonly>
+ <button onclick="navigator.clipboard.writeText('${url}')">📋 Kopyala</button>`;
+}
+
+const p=new URLSearchParams(location.search);
+
+if(p.get("name")){
+ document.getElementById("creator").classList.add("hidden");
+ document.getElementById("party").classList.remove("hidden");
+
+ let age=Math.min(parseInt(p.get("age"))||1,20);
+ let remaining=age;
+
+ const cake=document.getElementById("cake");
+
+ for(let i=0;i<age;i++){
+   let c=document.createElement("div");
+   c.className="candle";
+   c.style.left=(40+(i%10)*25)+"px";
+   c.style.top=(i<10?65:25)+"px";
+
+   let f=document.createElement("div");
+   f.className="flame";
+   c.appendChild(f);
+   cake.appendChild(c);
+ }
+
+ for(let i=0;i<25;i++){
+   let b=document.createElement("div");
+   b.className="balloon";
+   let s=30+Math.random()*30;
+   b.style.width=s+"px";
+   b.style.height=s+"px";
+   b.style.left=Math.random()*100+"vw";
+   b.style.background=`hsl(${Math.random()*360},90%,70%)`;
+   b.style.animationDuration=(8+Math.random()*8)+"s";
+   document.body.appendChild(b);
+ }
+
+ document.addEventListener("click",()=>{
+   let flame=document.querySelector(".flame");
+   if(!flame)return;
+
+   flame.remove();
+   remaining--;
+
+   if(remaining===0){
+
+      confetti({particleCount:300,spread:180});
+
+      let end=Date.now()+3000;
+      (function fire(){
+         confetti({particleCount:30,spread:100,origin:{x:Math.random(),y:Math.random()-0.2}});
+         if(Date.now()<end) requestAnimationFrame(fire);
+      })();
+
+      document.getElementById("surprise").style.display="block";
+      document.getElementById("title").innerText="🎉 İyi Ki Doğdun "+p.get("name")+"!";
+      document.getElementById("message").innerText=p.get("msg")||"";
+   }
+ });
+}
+</script>
+</body>
+</html>
